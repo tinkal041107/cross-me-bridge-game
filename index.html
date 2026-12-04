@@ -1,0 +1,807 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross Me - Bridge Challenge</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#b8eaff,#eaf8ff);
+    padding:15px;
+    color:#172554;
+}
+
+.game{
+    max-width:1100px;
+    margin:auto;
+    padding:18px;
+    background:#c4edff;
+    border:6px solid #172554;
+    border-radius:25px;
+}
+
+header{
+    background:#ff851b;
+    color:white;
+    text-align:center;
+    padding:15px;
+    font-size:30px;
+    font-weight:bold;
+    border:3px solid #172554;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.stat{
+    background:white;
+    border:2px solid #172554;
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.stat span{
+    display:block;
+    color:#e87516;
+    font-size:23px;
+    margin-top:5px;
+}
+
+.health{
+    background:white;
+    padding:12px;
+    border:2px solid #172554;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.health-track{
+    background:#ddd;
+    height:20px;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.health-fill{
+    width:100%;
+    height:100%;
+    background:#22c55e;
+    transition:width .5s;
+}
+
+.bridge-area{
+    height:300px;
+    position:relative;
+    overflow:hidden;
+    border:3px solid #172554;
+    border-radius:15px;
+    background:linear-gradient(#a8e7ff 65%,#079bd4 65%);
+    margin-bottom:15px;
+}
+
+.bank{
+    position:absolute;
+    bottom:0;
+    height:130px;
+    width:23%;
+    background:#a76a27;
+    border:3px solid #60350d;
+    z-index:2;
+}
+
+.bank:before{
+    content:"";
+    position:absolute;
+    top:-10px;
+    width:100%;
+    height:20px;
+    background:#37c968;
+    border:2px solid #176b36;
+}
+
+.left-bank{left:0}
+.right-bank{right:0}
+
+.bridge{
+    position:absolute;
+    left:22%;
+    width:56%;
+    top:62%;
+    height:20px;
+    z-index:1;
+    background:repeating-linear-gradient(
+        90deg,#e9a13c 0 28px,#70451c 28px 31px
+    );
+    border:3px solid #70451c;
+}
+
+.water{
+    position:absolute;
+    bottom:0;
+    height:35%;
+    width:100%;
+    color:white;
+    text-align:center;
+    font-size:25px;
+    padding-top:25px;
+}
+
+.people{
+    position:absolute;
+    z-index:3;
+    bottom:130px;
+    width:22%;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:4px;
+}
+
+.left-people{left:0}
+.right-people{right:0}
+
+.person{
+    text-align:center;
+    font-size:25px;
+    background:#fff;
+    border:2px solid #172554;
+    border-radius:10px;
+    padding:4px;
+    min-width:42px;
+}
+
+.person small{
+    display:block;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.walker{
+    position:absolute;
+    left:23%;
+    top:35%;
+    font-size:38px;
+    z-index:5;
+    display:none;
+}
+
+.walker.walking{
+    display:block;
+    animation:walk 1.5s linear forwards;
+}
+
+@keyframes walk{
+    from{left:23%}
+    to{left:70%}
+}
+
+.sections{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:15px;
+}
+
+.panel{
+    background:#fff4d4;
+    padding:15px;
+    border:3px solid #172554;
+    border-radius:15px;
+    min-height:190px;
+}
+
+.panel h3{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.queue{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:9px;
+}
+
+.queue-item{
+    background:#dbeafe;
+    border:2px solid #4165b8;
+    border-radius:10px;
+    padding:9px 5px;
+    min-width:65px;
+    text-align:center;
+    font-size:23px;
+}
+
+.queue-item.front{
+    background:#ffb25c;
+    border:3px solid #d65b00;
+}
+
+.queue-item small{
+    display:block;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.stack{
+    min-height:115px;
+    border:3px dashed #a56c2c;
+    border-radius:12px;
+    display:flex;
+    flex-direction:column-reverse;
+    align-items:center;
+    padding:8px;
+    gap:5px;
+}
+
+.stack-item{
+    padding:7px 20px;
+    background:#ffd89e;
+    border:2px solid #9b5a16;
+    border-radius:8px;
+    font-size:20px;
+}
+
+.holding{
+    margin-top:10px;
+    background:#e6e7ff;
+    border:2px solid #6262b5;
+    border-radius:10px;
+    padding:8px;
+    text-align:center;
+    font-size:13px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+
+button{
+    border:3px solid #172554;
+    border-radius:12px;
+    padding:14px 8px;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    filter:brightness(1.12);
+}
+
+button:active{
+    transform:scale(.96);
+}
+
+.cross{background:#20b96a}
+.push{background:#278bd8}
+.pop{background:#ef8b23}
+.rear{background:#8255d6}
+.reset{background:#172554}
+
+.message{
+    background:white;
+    border:2px solid #172554;
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+    margin-top:15px;
+    min-height:50px;
+}
+
+.reset-area{
+    text-align:center;
+    margin-top:12px;
+}
+
+.reset-area button{
+    min-width:180px;
+}
+
+.overlay{
+    position:fixed;
+    inset:0;
+    background:#0009;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+}
+
+.result{
+    background:white;
+    border:5px solid #172554;
+    border-radius:20px;
+    padding:35px;
+    text-align:center;
+    max-width:400px;
+    width:90%;
+}
+
+.result button{
+    background:#20b96a;
+    margin-top:15px;
+}
+
+@media(max-width:650px){
+    .sections{grid-template-columns:1fr}
+    .dashboard{grid-template-columns:repeat(2,1fr)}
+    header{font-size:23px}
+    .bridge-area{height:260px}
+    .bank{height:110px}
+    .people{bottom:110px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<header>🌉 CROSS ME 🌉</header>
+
+<div class="dashboard">
+    <div class="stat">🏆 SCORE <span id="score">0</span></div>
+    <div class="stat">👥 CROSSED <span id="crossed">0/7</span></div>
+    <div class="stat">⭐ BONUS <span id="bonus">0</span></div>
+</div>
+
+<div class="health">
+    ❤️ BRIDGE HEALTH: <b id="healthText">100%</b>
+    <div class="health-track">
+        <div class="health-fill" id="healthFill"></div>
+    </div>
+</div>
+
+<div class="bridge-area">
+
+    <div class="water">〰️ 〰️ 〰️ WATER 〰️ 〰️ 〰️</div>
+
+    <div class="bank left-bank"></div>
+    <div class="bank right-bank"></div>
+
+    <div class="bridge"></div>
+
+    <div class="people left-people" id="leftPeople"></div>
+    <div class="people right-people" id="rightPeople"></div>
+
+    <div class="walker" id="walker">🚶</div>
+
+</div>
+
+<div class="sections">
+
+    <div class="panel">
+        <h3>📋 QUEUE (FIFO)</h3>
+        <div class="queue" id="queue"></div>
+    </div>
+
+    <div class="panel">
+        <h3>📚 STACK (LIFO)</h3>
+
+        <div class="stack" id="stack"></div>
+
+        <div class="holding">
+            <b>POPPED PEOPLE</b>
+            <div id="holding">EMPTY</div>
+        </div>
+
+        <div class="buttons">
+            <button class="cross" onclick="crossPerson()">🚶 CROSS</button>
+            <button class="push" onclick="pushPerson()">📥 PUSH</button>
+            <button class="pop" onclick="popPerson()">📤 POP</button>
+            <button class="rear" onclick="moveRear()">🔄 REAR</button>
+        </div>
+    </div>
+
+</div>
+
+<div class="message" id="message">
+    Welcome! Select any operation to start playing.
+</div>
+
+<div class="reset-area">
+    <button class="reset" onclick="resetGame()">🔄 RESTART GAME</button>
+</div>
+
+</div>
+
+<div class="overlay" id="overlay">
+    <div class="result">
+        <h1 id="resultTitle">YOU WON!</h1>
+        <h2 id="finalScore"></h2>
+        <p id="resultText"></p>
+        <button onclick="resetGame()">PLAY AGAIN</button>
+    </div>
+</div>
+
+<script>
+
+// =================================
+// GAME DATA
+// =================================
+
+const originalPeople = [
+    {id:"P1",type:"Normal",damage:5,points:10,emoji:"👦"},
+    {id:"P2",type:"Normal",damage:5,points:10,emoji:"👧"},
+    {id:"P3",type:"Normal",damage:5,points:10,emoji:"🧒"},
+    {id:"P4",type:"Normal",damage:5,points:10,emoji:"👩"},
+    {id:"P5",type:"Heavy",damage:50,points:20,emoji:"🧑‍🦰"},
+    {id:"P6",type:"Normal",damage:5,points:10,emoji:"👨"},
+    {id:"P7",type:"Normal",damage:5,points:10,emoji:"👧"}
+];
+
+let queue = [];
+let stack = [];
+let holding = [];
+let crossed = [];
+
+let health = 100;
+let score = 0;
+let bonus = 0;
+
+let busy = false;
+let ended = false;
+
+// =================================
+// RESET
+// =================================
+
+function resetGame(){
+
+    queue = originalPeople.map(p => ({...p}));
+    stack = [];
+    holding = [];
+    crossed = [];
+
+    health = 100;
+    score = 0;
+    bonus = 0;
+
+    busy = false;
+    ended = false;
+
+    document.getElementById("overlay").style.display = "none";
+
+    document.getElementById("walker").classList.remove("walking");
+
+    updateUI();
+
+    message("Game started! All four operations are ready.");
+}
+
+// =================================
+// MESSAGE
+// =================================
+
+function message(text){
+    document.getElementById("message").textContent = text;
+}
+
+// =================================
+// RENDER QUEUE
+// =================================
+
+function renderQueue(){
+
+    const area = document.getElementById("queue");
+    area.innerHTML = "";
+
+    if(queue.length === 0){
+        area.innerHTML = "<b>QUEUE EMPTY</b>";
+        return;
+    }
+
+    queue.forEach((p,i)=>{
+
+        const item = document.createElement("div");
+
+        item.className = "queue-item" + (i===0 ? " front" : "");
+
+        item.innerHTML =
+            `${p.emoji}<small>${p.id}</small>
+             <small>${p.type}</small>
+             ${i===0 ? "<small>FRONT</small>" : ""}`;
+
+        area.appendChild(item);
+    });
+}
+
+// =================================
+// RENDER STACK
+// =================================
+
+function renderStack(){
+
+    const area = document.getElementById("stack");
+    area.innerHTML = "";
+
+    if(stack.length === 0){
+        area.innerHTML = "<b>EMPTY</b>";
+        return;
+    }
+
+    stack.forEach((p,i)=>{
+
+        const item = document.createElement("div");
+
+        item.className = "stack-item";
+
+        item.innerHTML =
+            `${p.emoji} ${p.id} ${i===stack.length-1 ? "⬅ TOP" : ""}`;
+
+        area.appendChild(item);
+    });
+}
+
+// =================================
+// RENDER HOLDING AREA
+// =================================
+
+function renderHolding(){
+
+    const area = document.getElementById("holding");
+
+    if(holding.length === 0){
+        area.innerHTML = "EMPTY";
+        return;
+    }
+
+    area.innerHTML = holding.map(
+        p => `${p.emoji} ${p.id}`
+    ).join(" | ");
+}
+
+// =================================
+// RENDER BANKS
+// =================================
+
+function renderBanks(){
+
+    const left = document.getElementById("leftPeople");
+    const right = document.getElementById("rightPeople");
+
+    left.innerHTML = "";
+    right.innerHTML = "";
+
+    queue.forEach(p=>{
+
+        const person = document.createElement("div");
+        person.className = "person";
+        person.innerHTML = `${p.emoji}<small>${p.id}</small>`;
+
+        left.appendChild(person);
+    });
+
+    crossed.forEach(p=>{
+
+        const person = document.createElement("div");
+        person.className = "person";
+        person.innerHTML = `${p.emoji}<small>${p.id}</small>`;
+
+        right.appendChild(person);
+    });
+}
+
+// =================================
+// UPDATE ALL DISPLAY
+// =================================
+
+function updateUI(){
+
+    renderQueue();
+    renderStack();
+    renderHolding();
+    renderBanks();
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("crossed").textContent =
+        crossed.length + "/7";
+
+    document.getElementById("bonus").textContent = bonus;
+
+    document.getElementById("healthText").textContent =
+        health + "%";
+
+    const fill = document.getElementById("healthFill");
+
+    fill.style.width = health + "%";
+
+    fill.style.background =
+        health > 50 ? "#22c55e" :
+        health > 25 ? "#facc15" : "#ef4444";
+}
+
+// =================================
+// CROSS OPERATION
+// =================================
+
+async function crossPerson(){
+
+    if(busy || ended) return;
+
+    if(queue.length === 0){
+        message("Queue is empty! Nothing to cross.");
+        return;
+    }
+
+    const person = queue[0];
+
+    if(health < person.damage){
+        message("Not enough bridge health for " + person.id);
+        return;
+    }
+
+    busy = true;
+
+    const walker = document.getElementById("walker");
+
+    walker.textContent = person.emoji;
+    walker.classList.remove("walking");
+
+    void walker.offsetWidth;
+
+    walker.classList.add("walking");
+
+    message(person.id + " is crossing the bridge...");
+
+    await new Promise(resolve=>setTimeout(resolve,1550));
+
+    // Remove from queue only after successful animation
+    queue.shift();
+
+    health -= person.damage;
+    score += person.points;
+
+    crossed.push(person);
+
+    walker.classList.remove("walking");
+
+    busy = false;
+
+    updateUI();
+
+    message(person.id + " successfully crossed! -" +
+            person.damage + "% bridge health.");
+
+    if(health === 0){
+        finish(false);
+        return;
+    }
+
+    if(crossed.length === 7){
+        finish(true);
+    }
+}
+
+// =================================
+// PUSH OPERATION
+// =================================
+
+function pushPerson(){
+
+    if(busy || ended) return;
+
+    if(queue.length === 0){
+        message("Queue is empty! Cannot PUSH.");
+        return;
+    }
+
+    // PUSH ANY FRONT PERSON
+    const person = queue.shift();
+
+    stack.push(person);
+
+    updateUI();
+
+    message(person.id + " successfully PUSHED into STACK!");
+}
+
+// =================================
+// POP OPERATION
+// =================================
+
+function popPerson(){
+
+    if(busy || ended) return;
+
+    if(stack.length === 0){
+        message("Stack is empty! Cannot POP.");
+        return;
+    }
+
+    // LIFO: Remove the LAST pushed person
+    const person = stack.pop();
+
+    holding.push(person);
+
+    updateUI();
+
+    message(person.id + " successfully POPPED from STACK and moved to holding area!");
+}
+
+// =================================
+// REAR OPERATION
+// =================================
+
+function moveRear(){
+
+    if(busy || ended) return;
+
+    if(holding.length === 0){
+        message("No popped person available! First use POP.");
+        return;
+    }
+
+    // FIFO queue: Add person at the rear
+    const person = holding.shift();
+
+    queue.push(person);
+
+    // Bonus for using the stack
+    bonus += 20;
+    score += 20;
+
+    updateUI();
+
+    message(person.id + " successfully added to REAR of QUEUE! +20 bonus points.");
+}
+
+// =================================
+// WIN / GAME OVER
+// =================================
+
+function finish(won){
+
+    ended = true;
+
+    const overlay = document.getElementById("overlay");
+
+    document.getElementById("resultTitle").textContent =
+        won ? "🎉 YOU WON!" : "💥 GAME OVER!";
+
+    document.getElementById("resultTitle").style.color =
+        won ? "#16a34a" : "#dc2626";
+
+    document.getElementById("finalScore").textContent =
+        "Final Score: " + score;
+
+    document.getElementById("resultText").textContent =
+        won
+        ? "All seven people successfully crossed the bridge!"
+        : "The bridge has broken!";
+
+    overlay.style.display = "flex";
+}
+
+// =================================
+// START
+// =================================
+
+resetGame();
+
+</script>
+
+</body>
+</html>
+
